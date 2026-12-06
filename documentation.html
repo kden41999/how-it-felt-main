@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Process, technical documentation, and reflection for How It Felt, Project B."><title>How It Felt | Project Documentation</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="index.html">HOW IT FELT <span>/ DOCUMENTATION</span></a><nav><a href="index.html">Main project</a><a href="https://kden41999.github.io/how-it-felt-prototype/">Prototype</a><a href="documentation.html">Documentation</a></nav></header>
+  <main class="shell doc">
+    <section class="intro"><p class="kicker">PROJECT B / DEAR FUTURE</p><h1>How It Felt</h1><p class="doc-intro">An interactive museum of ordinary experiences from 2026, made for people in 3026. Three playable exhibits preserve waiting for a reply, watching a battery reach its final percent, and wiping rain from a window.</p><p><a class="button" href="index.html">Open the main project</a><a class="button" href="https://kden41999.github.io/how-it-felt-prototype/">Open the prototype</a><a class="button" href="docs/HowItFelt_Proposal.pptx">Original proposal deck</a></p></section>
+
+    <section class="doc-section">
+      <p class="kicker">PUBLIC PROJECT DESCRIPTION</p><h2>You will keep our objects. We are sending the rest.</h2>
+      <p>How It Felt treats a browser as a small museum. Instead of placing written memories beside digital objects, it turns three familiar situations into rules the visitor must experience. In The Typing Bubble, interrupting the wait makes it longer. In One Percent, every movement makes the battery die sooner. In Rain on Glass, the visitor can drag a temporary clear trail through the rain, but the rain never stops. The future audience does not need my explanation to participate. Their own patience, movement, and curiosity produce the meaning.</p>
+      <p>The sealed physical time capsule is the other half of the collection. It preserves ordinary objects without explaining them, while the website preserves experiences that cannot be placed inside a box. Keeping the box contents secret reinforces the difference between holding an object and knowing how it felt to live with it.</p>
+    </section>
+
+    <section class="doc-section">
+      <p class="kicker">01 / DESIGN AND COMPOSITION</p><h2>From an archive label to a playable exhibit.</h2>
+      <p>The proposal began with the idea that future museums would preserve our objects but lose the feelings around them. I chose three situations that were small enough to simulate with simple p5.js rules. The visual design uses archive numbers, paper colors, dark screens, and short labels so the collection feels like a catalog rather than a game menu.</p>
+      <figure><img src="docs/visual-prototype.png" alt="Original visual prototype for the How It Felt gallery" width="1600" height="1000"><figcaption>The original visual prototype established the three exhibits and archival style.</figcaption></figure>
+      <p>The proposal also mentioned possible fourth and fifth exhibits. I kept the original three in this version so I could tune their timing and interactions instead of adding more content. An earlier gallery used separate page elements for the exhibit cards. This version places the collection and navigation inside the same p5.js canvas, which makes moving between exhibits more consistent.</p>
+      <div class="image-grid">
+        <figure><img src="docs/gallery.png" alt="The three-exhibit How It Felt gallery" width="900" height="560"><figcaption>1. The collection page</figcaption></figure>
+        <figure><img src="docs/typing.png" alt="The Typing Bubble exhibit" width="900" height="560"><figcaption>2. Waiting as interaction</figcaption></figure>
+        <figure><img src="docs/battery.png" alt="The One Percent exhibit" width="900" height="560"><figcaption>3. Stillness preserves the battery</figcaption></figure>
+        <figure><img src="docs/rain.png" alt="The Rain on Glass exhibit" width="900" height="560"><figcaption>4. Wiping does not stop the rain</figcaption></figure>
+      </div>
+      <p>Several compromises made the piece clearer. The typing story refers to long waits, but an actual eleven-minute wait would make most visitors leave, so the exhibit compresses it into seconds. The battery simulation needed a slow baseline drain and a much stronger movement drain, otherwise stillness would not feel meaningfully different. The rain interaction keeps the sixty most recent wipe positions. This creates a visible temporary trail without permanently covering the glass.</p>
+      <p>The timing values were chosen through repeated runs. At 60 frames per second, the initial typing wait is about seven seconds. An interruption restarts the wait and adds roughly two more seconds to the next target. A perfectly still battery lasts about twenty-eight seconds at the same frame rate, while normal cursor movement ends it sooner. These durations are short enough for a gallery visit but long enough for the rules to become noticeable.</p>
+    </section>
+
+    <section class="doc-section">
+      <p class="kicker">02 / TECHNICAL PROCESS</p><h2>One gallery and three exhibit classes.</h2>
+      <p>The central code is object-oriented. <code>Gallery</code> stores the exhibit objects and the current selection. <code>TypingBubble</code>, <code>OnePercent</code>, and <code>RainOnGlass</code> each own their state, drawing, and mouse behavior. The main draw loop only asks the gallery to draw.</p>
+      <pre><code>class Gallery {
+  constructor() {
+    this.exhibits = [new TypingBubble(), new OnePercent(), new RainOnGlass()];
+    this.current = -1;
+  }
+  open(index) {
+    this.current = index;
+    this.exhibits[index].start();
+    if (index == 2) startRain();
+  }
+}</code></pre>
+      <h3>Turning interaction into meaning</h3>
+      <p>The typing exhibit compares <code>frameCount</code> with a saved starting frame. A click resets that start and adds another delay. The battery exhibit measures cursor distance between frames. It combines a small constant drain with a larger movement-based drain. The rain exhibit stores drop positions in one array and recent wipe positions in another. Drops near any wipe point are hidden, and translucent circles make the dragged trail visible.</p>
+      <pre><code>let moved = dist(mouseX, mouseY, this.lastX, this.lastY);
+this.lastX = mouseX;
+this.lastY = mouseY;
+this.level -= 0.0006 + min(moved * 0.00008, 0.01);</code></pre>
+      <h3>Sound and browser restrictions</h3>
+      <p>Short local sound files provide message blips and rain. They are loaded with <code>await loadSound()</code> in setup. Browsers do not allow audio to start before a visitor gesture, so the first click calls <code>userStartAudio()</code>. Entering the rain exhibit loops the rain file, and returning to the collection stops it. Local files avoid depending on an external audio service.</p>
+      <p>The main technical challenge was coordinating gallery state with exhibit state. Opening an exhibit calls its start method, and closing the rain also stops its sound. Another challenge was tuning the battery drain so both stillness and movement had understandable results. If I rebuilt the project, I would add smoother sound fades and separate the exhibit timing values into named variables earlier.</p>
+      <h3>Testing observations</h3>
+      <p>Browser tests confirmed that each exhibit opens from its card and returns to the collection. Clicking during typing increased the interruption count. Moving the cursor reduced the battery level, an empty battery produced the dark screen, and clicking restarted it. A drag test in the rain produced sixty stored wipe points. Leaving the rain stopped its audio, and reopening the exhibit cleared the previous trail. These tests establish functional reliability, but they do not replace observation of other visitors.</p>
+    </section>
+
+    <section class="doc-section">
+      <p class="kicker">03 / REFLECTION AND FUTURE DEVELOPMENT</p><h2>What works, and what should come next.</h2>
+      <p>The project is closest to its proposal when the interaction itself produces the feeling. The typing dots and battery rule need very little explanation. Rain on Glass is quieter and less narrative, but it gives the collection a different pace. Keeping three exhibits rather than expanding immediately made the final set more coherent.</p>
+      <p>The current version is a complete browser experience, but its timing can still be improved through observation. The proposal planned to choose later exhibits with classmates. Rather than claiming unrecorded critique, this version leaves that as future work. Recorded peer and instructor feedback from the final testing session can be compared across the same questions: Was the rule clear? Did the wait feel meaningful? Did anyone understand that stillness was helping?</p>
+      <p>Future development should focus on touch input, more gradual audio transitions, and one additional exhibit chosen from visitor testing. I would also like to preserve a small record of how long each visitor waits or holds still, without collecting personal information, so the collection can show different ways people respond to the same rule.</p>
+    </section>
+
+    <section class="doc-section">
+      <p class="kicker">04 / CREDITS AND REFERENCES</p><h2>Course material and conceptual references.</h2>
+      <ul>
+        <li><a href="https://neal.fun/">Neal.fun</a>, especially the focused browser interactions, showed how a small action can explain an experience.</li>
+        <li><a href="https://pippinbarr.com/games/vr3/">Pippin Barr, v r 3</a>, influenced the idea of presenting ordinary water and everyday situations as exhibits.</li>
+        <li><a href="https://brokenships.com/">The Museum of Broken Relationships</a>, informed the connection between ordinary objects and the feelings attached to them.</li>
+        <li>The <a href="docs/HowItFelt_Proposal.pptx">How It Felt proposal</a> and <a href="https://github.com/kden41999/how-it-felt">earlier project repository</a> established the collection concept and initial exhibit ideas.</li>
+        <li>NYU Shanghai Creative Coding Lab materials on classes, arrays, images, sound, and interaction provided the technical framework.</li>
+        <li><a href="https://p5js.org/reference/">p5.js reference</a> and the p5.sound library were used for drawing, animation, and audio.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>HOW IT FELT / PROJECT DOCUMENTATION / AITOLE NURAKHAN / 2026</footer>
+</body>
+</html>
