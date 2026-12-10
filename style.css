@@ -25,7 +25,7 @@ h3 { margin: 30px 0 12px; font-size: 19px; }
 .canvas-frame { overflow: hidden; border: 1.5px solid var(--ink); background: var(--card); box-shadow: 10px 12px 0 rgba(28, 26, 22, .08); }
 #canvasHolder { line-height: 0; }
 #canvasHolder canvas { display: block; width: 100% !important; height: auto !important; }
-.instructions { margin: 30px 0 55px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.instructions { margin: 30px 0 55px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
 .instructions div { padding-top: 15px; border-top: 1px solid var(--rule); }
 .instructions strong { display: block; margin-bottom: 8px; color: var(--red); font-size: 11px; letter-spacing: .1em; }
 .instructions span { color: var(--muted); font-size: 13px; line-height: 1.6; }

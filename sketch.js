@@ -32,12 +32,13 @@ function stopRain() {
 
 class Gallery {
   constructor() {
-    this.exhibits = [new LoadingBar(), new OnePercent(), new RainOnGlass()];
-    this.titles = ["001 / THE LOADING BAR", "002 / ONE PERCENT", "003 / RAIN ON GLASS"];
+    this.exhibits = [new LoadingBar(), new OnePercent(), new RainOnGlass(), new LastSlice()];
+    this.titles = ["001 / THE LOADING BAR", "002 / ONE PERCENT", "003 / RAIN ON GLASS", "004 / THE LAST SLICE"];
     this.current = -1;
   }
 
   open(index) {
+    if (this.current == 2) stopRain();
     this.current = index;
     this.exhibits[index].start();
     if (index == 2) startRain();
@@ -63,17 +64,18 @@ class Gallery {
     text("ARCHIVE OF ORDINARY EXPERIENCE / COLLECTION 2026", 45, 42);
     fill(28, 26, 22); textSize(38); textStyle(BOLD); text("How It Felt", 45, 78);
     textStyle(NORMAL); textSize(15); fill(90, 83, 70);
-    text("Three ordinary feelings from 2026, preserved for 3026.", 45, 130);
+    text("Four ordinary feelings from 2026, preserved for 3026.", 45, 130);
 
-    let names = ["The Loading Bar", "One Percent", "Rain on Glass"];
-    let actions = ["BOOST", "HOLD STILL", "WIPE"];
-    for (let i = 0; i < 3; i++) {
-      let x = 45 + i * 290;
-      stroke(28, 26, 22); strokeWeight(1.5); fill(250, 247, 239); rect(x, 190, 230, 240);
-      noStroke(); fill(179, 64, 42); textSize(12); text("EXHIBIT 00" + (i + 1), x + 20, 215);
-      fill(28, 26, 22); textSize(21); text(names[i], x + 20, 255);
-      textSize(14); fill(90, 83, 70); text(actions[i], x + 20, 310);
-      fill(179, 64, 42); textSize(12); text("ENTER", x + 20, 395);
+    let names = ["The Loading Bar", "One Percent", "Rain on Glass", "The Last Slice"];
+    let actions = ["BOOST", "HOLD STILL", "WIPE", "DIVIDE"];
+    for (let i = 0; i < 4; i++) {
+      let x = 45 + (i % 2) * 435;
+      let y = 160 + floor(i / 2) * 170;
+      stroke(28, 26, 22); strokeWeight(1.5); fill(250, 247, 239); rect(x, y, 405, 145);
+      noStroke(); fill(179, 64, 42); textSize(11); text("EXHIBIT 00" + (i + 1), x + 20, y + 22);
+      fill(28, 26, 22); textSize(20); text(names[i], x + 20, y + 52);
+      textSize(13); fill(90, 83, 70); text(actions[i], x + 20, y + 88);
+      fill(179, 64, 42); textSize(11); text("ENTER", x + 20, y + 122);
     }
     noStroke(); fill(90, 83, 70); textAlign(CENTER, CENTER); textSize(14);
     text("Choose an exhibit. Each one is played, not read.", width / 2, 490);
@@ -87,16 +89,72 @@ class Gallery {
 
   mousePressed() {
     userStartAudio();
-    if (this.current == -1 && mouseY > 190 && mouseY < 430) {
-      for (let i = 0; i < 3; i++) {
-        let x = 45 + i * 290;
-        if (mouseX > x && mouseX < x + 230) this.open(i);
+    if (this.current == -1) {
+      for (let i = 0; i < 4; i++) {
+        let x = 45 + (i % 2) * 435;
+        let y = 160 + floor(i / 2) * 170;
+        if (mouseX > x && mouseX < x + 405 && mouseY > y && mouseY < y + 145) this.open(i);
       }
     } else if (this.current != -1 && mouseX < 130 && mouseY < 78) {
       this.close();
     } else if (this.current != -1) {
       this.exhibits[this.current].mousePressed();
     }
+  }
+}
+
+class LastSlice {
+  start() {
+    this.cut = random(0.6, 2.2);
+    this.knifeX = width / 2;
+    this.crumbs = [];
+    for (let i = 0; i < 18; i++) {
+      this.crumbs.push({ x: random(230, 670), y: random(170, 400), size: random(3, 8) });
+    }
+  }
+
+  draw() {
+    background(24, 33, 46);
+    if (mouseIsPressed) {
+      this.knifeX = lerp(this.knifeX, mouseX, 0.15);
+      let target = map(this.knifeX, 250, 650, -2.8, 0.3);
+      this.cut = lerp(this.cut, target, 0.08);
+    }
+
+    noStroke(); fill(249, 241, 222); ellipse(450, 310, 540);
+    fill(220, 230, 235); ellipse(450, 310, 450);
+    let gap = map(this.cut, -2.8, 0.3, 10, 40);
+    this.drawSlice(450 - gap, 285, 0, this.cut);
+    this.drawSlice(450 + gap, 285, this.cut, TWO_PI);
+
+    for (let i = 0; i < this.crumbs.length; i++) {
+      let c = this.crumbs[i];
+      noStroke(); fill(238, 177, 73, 170); circle(c.x, c.y, c.size);
+    }
+    if (mouseIsPressed) {
+      stroke(249, 241, 222); strokeWeight(5); line(mouseX, mouseY, 450, 285);
+      noStroke(); fill(249, 241, 222); triangle(mouseX - 7, mouseY, mouseX + 7, mouseY, mouseX, mouseY + 18);
+    }
+
+    let share = round(map(this.cut, -2.8, 0.3, 60, 10));
+    noStroke(); fill(215, 222, 235); textAlign(CENTER, TOP); textSize(14);
+    text("your share: " + share + "% / " + (100 - share) + "%", width / 2, 455);
+    text("drag to redraw the cut. no two attempts are quite equal.", width / 2, 490);
+  }
+
+  drawSlice(cx, cy, startAngle, endAngle) {
+    noStroke(); fill(238, 177, 73); arc(cx, cy, 300, 300, startAngle, endAngle);
+    noFill(); stroke(169, 112, 82); strokeWeight(18); arc(cx, cy, 300, 300, startAngle, endAngle);
+    noStroke(); fill(200, 70, 50);
+    circle(cx - 45, cy - 45, 24); circle(cx + 45, cy + 25, 20); circle(cx + 20, cy - 70, 18);
+    fill(80, 140, 90);
+    triangle(cx - 55, cy + 45, cx - 35, cy + 20, cx - 15, cy + 50);
+    triangle(cx + 35, cy - 15, cx + 60, cy - 5, cx + 50, cy + 15);
+  }
+
+  mousePressed() {
+    this.start();
+    playBlip();
   }
 }
 
