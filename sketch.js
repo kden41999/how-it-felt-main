@@ -105,7 +105,7 @@ class Gallery {
 
 class LastSlice {
   start() {
-    this.cut = random(0.6, 2.2);
+    this.cut = random(0.7, 2.2);
     this.knifeX = width / 2;
     this.crumbs = [];
     for (let i = 0; i < 18; i++) {
@@ -117,39 +117,44 @@ class LastSlice {
     background(24, 33, 46);
     if (mouseIsPressed) {
       this.knifeX = lerp(this.knifeX, mouseX, 0.15);
-      let target = map(this.knifeX, 250, 650, -2.8, 0.3);
+      let target = map(this.knifeX, 250, 650, 0.5, 2.5);
       this.cut = lerp(this.cut, target, 0.08);
     }
 
     noStroke(); fill(249, 241, 222); ellipse(450, 310, 540);
     fill(220, 230, 235); ellipse(450, 310, 450);
-    let gap = map(this.cut, -2.8, 0.3, 10, 40);
-    this.drawSlice(450 - gap, 285, 0, this.cut);
-    this.drawSlice(450 + gap, 285, this.cut, TWO_PI);
+
+    noStroke(); fill(238, 177, 73); arc(450, 285, 300, 300, this.cut, TWO_PI);
+    noFill(); stroke(169, 112, 82); strokeWeight(18); arc(450, 285, 300, 300, this.cut, TWO_PI);
+    for (let i = 0; i < 10; i++) {
+      let a = map(i, 0, 9, this.cut + 0.25, TWO_PI - 0.25);
+      let x = 450 + cos(a) * 92;
+      let y = 285 + sin(a) * 92;
+      noStroke(); fill(200, 70, 50); circle(x, y, 18);
+      fill(80, 140, 90); triangle(x + 12, y - 5, x + 24, y - 12, x + 25, y + 6);
+    }
+
+    let dx = 60 * cos(this.cut / 2);
+    let dy = 60 * sin(this.cut / 2);
+    noStroke(); fill(238, 177, 73); arc(450 + dx, 285 + dy, 300, 300, 0, this.cut);
+    noFill(); stroke(169, 112, 82); strokeWeight(18); arc(450 + dx, 285 + dy, 300, 300, 0, this.cut);
+    noStroke(); fill(200, 70, 50); circle(450 + dx + cos(this.cut / 2) * 60, 285 + dy + sin(this.cut / 2) * 60, 20);
+    fill(80, 140, 90); triangle(450 + dx + cos(this.cut / 2) * 35, 285 + dy + sin(this.cut / 2) * 35, 450 + dx + cos(this.cut / 2) * 45, 285 + dy + sin(this.cut / 2) * 25, 450 + dx + cos(this.cut / 2) * 30, 285 + dy + sin(this.cut / 2) * 45);
 
     for (let i = 0; i < this.crumbs.length; i++) {
       let c = this.crumbs[i];
       noStroke(); fill(238, 177, 73, 170); circle(c.x, c.y, c.size);
     }
     if (mouseIsPressed) {
-      stroke(249, 241, 222); strokeWeight(5); line(mouseX, mouseY, 450, 285);
-      noStroke(); fill(249, 241, 222); triangle(mouseX - 7, mouseY, mouseX + 7, mouseY, mouseX, mouseY + 18);
+      stroke(249, 241, 222); strokeWeight(4); line(mouseX, mouseY, 450, 285);
+      noStroke(); fill(249, 241, 222); circle(mouseX, mouseY, 10);
     }
 
-    let share = round(map(this.cut, -2.8, 0.3, 60, 10));
+    let share = round(map(this.cut, 0.5, 2.5, 10, 40));
     noStroke(); fill(215, 222, 235); textAlign(CENTER, TOP); textSize(14);
-    text("your share: " + share + "% / " + (100 - share) + "%", width / 2, 455);
-    text("drag to redraw the cut. no two attempts are quite equal.", width / 2, 490);
-  }
-
-  drawSlice(cx, cy, startAngle, endAngle) {
-    noStroke(); fill(238, 177, 73); arc(cx, cy, 300, 300, startAngle, endAngle);
-    noFill(); stroke(169, 112, 82); strokeWeight(18); arc(cx, cy, 300, 300, startAngle, endAngle);
-    noStroke(); fill(200, 70, 50);
-    circle(cx - 45, cy - 45, 24); circle(cx + 45, cy + 25, 20); circle(cx + 20, cy - 70, 18);
-    fill(80, 140, 90);
-    triangle(cx - 55, cy + 45, cx - 35, cy + 20, cx - 15, cy + 50);
-    triangle(cx + 35, cy - 15, cx + 60, cy - 5, cx + 50, cy + 15);
+    text("your slice: " + share + "%", 640, 455);
+    text("the rest: " + (100 - share) + "%", 260, 455);
+    text("drag the knife to take your slice", width / 2, 495);
   }
 
   mousePressed() {
