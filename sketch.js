@@ -32,8 +32,8 @@ function stopRain() {
 
 class Gallery {
   constructor() {
-    this.exhibits = [new TypingBubble(), new OnePercent(), new RainOnGlass()];
-    this.titles = ["001 / THE TYPING BUBBLE", "002 / ONE PERCENT", "003 / RAIN ON GLASS"];
+    this.exhibits = [new LoadingBar(), new OnePercent(), new RainOnGlass()];
+    this.titles = ["001 / THE LOADING BAR", "002 / ONE PERCENT", "003 / RAIN ON GLASS"];
     this.current = -1;
   }
 
@@ -65,8 +65,8 @@ class Gallery {
     textStyle(NORMAL); textSize(15); fill(90, 83, 70);
     text("Three ordinary feelings from 2026, preserved for 3026.", 45, 130);
 
-    let names = ["The Typing Bubble", "One Percent", "Rain on Glass"];
-    let actions = ["WAIT", "HOLD STILL", "WIPE"];
+    let names = ["The Loading Bar", "One Percent", "Rain on Glass"];
+    let actions = ["BOOST", "HOLD STILL", "WIPE"];
     for (let i = 0; i < 3; i++) {
       let x = 45 + i * 290;
       stroke(28, 26, 22); strokeWeight(1.5); fill(250, 247, 239); rect(x, 190, 230, 240);
@@ -100,65 +100,44 @@ class Gallery {
   }
 }
 
-class TypingBubble {
+class LoadingBar {
   start() {
-    this.startFrame = frameCount;
-    this.nudges = 0;
-    this.done = false;
-  }
-
-  bubble(x, y, w, words, mine) {
-    noStroke();
-    if (mine) {
-      fill(28, 26, 22);
-    } else {
-      fill(250, 247, 239);
-    }
-    if (!mine) { stroke(200, 193, 175); strokeWeight(1.5); }
-    rect(x, y, w, 44, 12);
-    noStroke();
-    if (mine) {
-      fill(244, 240, 230);
-    } else {
-      fill(28, 26, 22);
-    }
-    textAlign(LEFT, CENTER); textSize(15); text(words, x + 16, y + 23);
+    this.progress = 0;
+    this.stalled = false;
   }
 
   draw() {
-    background(244, 240, 230);
-    if (!this.done && frameCount - this.startFrame > 420 + this.nudges * 120) {
-      this.done = true;
-      playBlip();
+    if (!this.stalled) {
+      if (this.progress < 99) {
+        let step = map(this.progress, 0, 99, 0.8, 0.08);
+        if (mouseIsPressed) step = step * 3;
+        this.progress = min(99, this.progress + step);
+      }
+      if (this.progress >= 99) {
+        this.stalled = true;
+        playBlip();
+      }
     }
 
-    noStroke(); fill(140, 130, 110); textAlign(LEFT, TOP); textSize(12);
-    text("THURSDAY, 11:38 PM", 60, 105);
-    this.bubble(480, 140, 330, "hey, are you awake?", true);
-    this.bubble(60, 205, 240, "yeah. whats up", false);
-    this.bubble(330, 270, 480, "ok so i have to tell you something", true);
+    background(244, 240, 230);
+    noStroke(); fill(90, 83, 70); textAlign(LEFT, TOP); textSize(12);
+    text("THE LAST FILE WE EVER WAITED FOR", 60, 105);
+    noFill(); stroke(28, 26, 22); strokeWeight(2); rect(150, 230, 600, 50, 8);
+    noStroke(); fill(179, 64, 42); rect(155, 235, 590 * this.progress / 99, 40, 5);
 
-    if (this.done) {
-      this.bubble(60, 340, 100, "ok", false);
-      noStroke(); fill(90, 83, 70); textAlign(CENTER, TOP); textSize(14);
-      text("after all that waiting, the reply was ok. click to wait again.", width / 2, 475);
+    noStroke(); fill(28, 26, 22); textAlign(CENTER, CENTER); textSize(58);
+    text(floor(this.progress) + "%", width / 2, 350);
+    textSize(15);
+    if (this.stalled) {
+      text("the last 1% is thinking about it. click to believe again.", width / 2, 425);
     } else {
-      noStroke(); fill(250, 247, 239); stroke(200, 193, 175); rect(60, 340, 92, 44, 12);
-      for (let i = 0; i < 3; i++) {
-        let bounce = sin(frameCount * 0.15 - i * 0.8) * 4;
-        noStroke(); fill(120, 112, 96); circle(84 + i * 22, 362 + bounce, 9);
-      }
-      noStroke(); fill(179, 64, 42); textAlign(CENTER, TOP); textSize(14);
-      text("click to send another question mark. it only makes the wait longer.", width / 2, 475);
+      text("hold to boost. release to watch it slow down.", width / 2, 425);
     }
   }
 
   mousePressed() {
-    if (this.done) {
+    if (this.stalled) {
       this.start();
-    } else {
-      this.nudges++;
-      this.startFrame = frameCount;
       playBlip();
     }
   }

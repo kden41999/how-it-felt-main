@@ -11,7 +11,7 @@ An interactive museum of ordinary experiences from 2026, preserved for people in
 
 ## Exhibits
 
-1. **The Typing Bubble:** watch the dots and wait for a reply. Clicking makes the wait longer.
+1. **The Loading Bar:** hold to accelerate progress, release to slow down, and reach 99 percent without ever finishing.
 2. **One Percent:** hold the cursor still to preserve the battery. Movement drains it faster.
 3. **Rain on Glass:** hold and drag to draw a temporary clear trail while the rain continues.
 
